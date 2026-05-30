@@ -1,0 +1,6 @@
+{
+  "name": "Red Button",
+  "description": "Premium home concierge help, a single deliberate tap away.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
