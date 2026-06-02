@@ -33,6 +33,9 @@ import coil.request.ImageRequest
 import com.example.ui.ConciergeViewModel
 import com.example.ui.components.HeaderBranding
 
+import com.example.ui.components.LeftMenuBarDrawer
+import kotlinx.coroutines.launch
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
@@ -44,41 +47,51 @@ fun LoginScreen(
   val email by viewModel.loginEmail.collectAsState()
   val password by viewModel.loginPassword.collectAsState()
   val loginError by viewModel.loginError.collectAsState()
+  val signupSuccessMessage by viewModel.signupSuccessMessage.collectAsState()
 
   var isPasswordVisible by remember { mutableStateOf(false) }
 
-  Box(
-    modifier = modifier
-      .fillMaxSize()
-      .background(MaterialTheme.colorScheme.background)
+  val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+  val scope = rememberCoroutineScope()
+
+  LeftMenuBarDrawer(
+    viewModel = viewModel,
+    drawerState = drawerState,
+    scope = scope
   ) {
-    Column(
-      modifier = Modifier
+    Box(
+      modifier = modifier
         .fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)
     ) {
-      // TopAppBar Custom Render (consistent with the HTML mock)
-      Row(
+      Column(
         modifier = Modifier
-          .fillMaxWidth()
-          .height(64.dp)
-          .background(MaterialTheme.colorScheme.surface)
-          .padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
+          .fillMaxSize()
       ) {
+        // TopAppBar Custom Render (consistent with the HTML mock)
         Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(16.dp)
+          modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+            .height(64.dp)
+            .padding(horizontal = 20.dp),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
         ) {
-          IconButton(onClick = { /* Menu Action */ }) {
-            Icon(
-              imageVector = Icons.Default.Menu,
-              contentDescription = "Menu Drawer Trigger",
-              tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+          ) {
+            IconButton(onClick = { scope.launch { drawerState.open() } }) {
+              Icon(
+                imageVector = Icons.Default.Menu,
+                contentDescription = "Menu Drawer Trigger",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+            }
+            HeaderBranding()
           }
-          HeaderBranding()
-        }
 
         // No profile avatar shown on the login screen prior to successful authentication
       }
@@ -97,6 +110,7 @@ fun LoginScreen(
           .fillMaxWidth()
           .weight(1f)
           .verticalScroll(rememberScrollState())
+          .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
           .padding(horizontal = 24.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)
       ) {
@@ -115,6 +129,35 @@ fun LoginScreen(
             color = MaterialTheme.colorScheme.secondary,
             lineHeight = 24.sp
           )
+        }
+
+        // Success Notification Panel (if any)
+        signupSuccessMessage?.let { successText ->
+          Card(
+            modifier = Modifier.fillMaxWidth().testTag("success_card"),
+            colors = CardDefaults.cardColors(
+              containerColor = Color(0xFFE8F5E9)
+            ),
+            shape = RoundedCornerShape(12.dp)
+          ) {
+            Row(
+              modifier = Modifier.padding(16.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+              Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = Color(0xFF2E7D32)
+              )
+              Text(
+                text = successText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFF1B5E20),
+                fontWeight = FontWeight.Medium
+              )
+            }
+          }
         }
 
         // Error Feedback Panel (if any)
@@ -237,7 +280,7 @@ fun LoginScreen(
         // Login Action Button Section
         Spacer(modifier = Modifier.height(12.dp))
         Button(
-          onClick = { viewModel.handleLogin() },
+          onClick = { viewModel.handleLogin(isVendor = false) },
           modifier = Modifier
             .fillMaxWidth()
             .height(56.dp)
@@ -328,4 +371,5 @@ fun LoginScreen(
         )
     )
   }
+}
 }

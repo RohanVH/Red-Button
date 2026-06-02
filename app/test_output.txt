@@ -1,0 +1,5 @@
+=== Environment Keys ===
+SUPABASE_PUBLISHABLE_KEY = sb_p...YR71 (Length: 46)
+GEMINI_API_KEY = AIza...vXQ0 (Length: 39)
+SUPABASE_URL = http...e.co (Length: 40)
+SUPABASE_KEY = sb_p...YR71 (Length: 46)

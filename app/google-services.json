@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1088853839454",
+    "project_id": "red-button-5b726",
+    "storage_bucket": "red-button-5b726.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1088853839454:android:3982f053062234ae712ecf",
+        "android_client_info": {
+          "package_name": "com.velgorex.redbutton"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhIaiFG2fsPZEswRtS8lqAvWKOnPO4llQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

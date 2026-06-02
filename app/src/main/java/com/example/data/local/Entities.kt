@@ -3,14 +3,18 @@ package com.example.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "users")
 data class UserAccount(
-  @PrimaryKey(autoGenerate = true) val id: Int = 0,
-  val fullName: String,
-  val email: String,
-  val contactNumber: String,
-  val homeAddress: String,
-  val passwordHash: String
+  val uid: String = "",
+  val fullName: String = "",
+  val email: String = "",
+  val contactNumber: String = "",
+  val homeAddress: String = "",
+  val role: String = "User",
+  val createdAt: Long = System.currentTimeMillis(),
+  val lastLogin: Long = System.currentTimeMillis(),
+  val alternativeNumber: String = "",
+  val whatsappNumber: String = "",
+  val serviceDomain: String = ""
 )
 
 @Entity(tableName = "concierge_requests")

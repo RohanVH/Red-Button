@@ -66,16 +66,10 @@ fun HeaderBranding(
         horizontalArrangement = Arrangement.spacedBy(1.dp)
       ) {
         Text(
-          text = "Red",
+          text = "Red Button",
           fontWeight = FontWeight.ExtraBold,
           fontSize = 20.sp,
           color = Color(0xFFD32F2F)
-        )
-        Text(
-          text = "Button",
-          fontWeight = FontWeight.Light,
-          fontSize = 20.sp,
-          color = Color(0xFF1A1A1A)
         )
       }
       Text(

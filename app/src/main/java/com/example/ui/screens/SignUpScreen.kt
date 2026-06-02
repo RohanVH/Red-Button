@@ -59,8 +59,9 @@ fun SignUpScreen(
       Row(
         modifier = Modifier
           .fillMaxWidth()
-          .height(64.dp)
           .background(MaterialTheme.colorScheme.surface)
+          .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+          .height(64.dp)
           .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -98,6 +99,7 @@ fun SignUpScreen(
           .fillMaxWidth()
           .weight(1f)
           .verticalScroll(rememberScrollState())
+          .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
           .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -308,7 +310,7 @@ fun SignUpScreen(
                       )
                     }
                   },
-                  modifier = Modifier.fillMaxWidth(),
+                  modifier = Modifier.fillMaxWidth().testTag("signup_password_input"),
                   shape = RoundedCornerShape(12.dp),
                   colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
@@ -342,7 +344,7 @@ fun SignUpScreen(
                       )
                     }
                   },
-                  modifier = Modifier.fillMaxWidth(),
+                  modifier = Modifier.fillMaxWidth().testTag("signup_confirm_password_input"),
                   shape = RoundedCornerShape(12.dp),
                   colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,

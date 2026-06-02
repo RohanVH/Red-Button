@@ -7,24 +7,15 @@ import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface UserDao {
-  @Insert(onConflict = OnConflictStrategy.REPLACE)
-  suspend fun insertUser(user: UserAccount)
-
-  @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
-  suspend fun getUserByEmail(email: String): UserAccount?
-
-  @Query("SELECT COUNT(*) FROM users")
-  suspend fun getUserCount(): Int
-}
-
-@Dao
 interface RequestDao {
   @Query("SELECT * FROM concierge_requests ORDER BY timestamp DESC")
   fun getAllRequests(): Flow<List<ConciergeRequest>>
 
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   suspend fun insertRequest(request: ConciergeRequest)
+
+  @Query("UPDATE concierge_requests SET status = :status, responseNotes = :notes, responderName = :responder WHERE id = :id")
+  suspend fun updateRequestStatus(id: Int, status: String, notes: String, responder: String)
 
   @Query("DELETE FROM concierge_requests WHERE id = :id")
   suspend fun deleteRequestById(id: Int)

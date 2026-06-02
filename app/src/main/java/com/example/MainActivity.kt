@@ -21,16 +21,40 @@ import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.LoginScreen
 import com.example.ui.screens.SignUpScreen
 import com.example.ui.screens.SplashScreen
+import com.example.ui.screens.VendorLoginScreen
+import com.example.ui.screens.VendorRegisterScreen
+import com.example.ui.screens.AdminLoginScreen
+import com.example.ui.screens.PermissionsScreen
 import com.example.ui.theme.MyApplicationTheme
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
+import androidx.core.app.ActivityCompat
 
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
 
+    // Initialize Firebase programmatically as a fallback safeguarding startup correctness
+    try {
+      if (com.google.firebase.FirebaseApp.getApps(applicationContext).isEmpty()) {
+        val options = com.google.firebase.FirebaseOptions.Builder()
+          .setApplicationId("1:1088853839454:android:3982f053062234ae712ecf")
+          .setApiKey("AIzaSyDhIaiFG2fsPZEswRtS8lqAvWKOnPO4llQ")
+          .setProjectId("red-button-5b726")
+          .setStorageBucket("red-button-5b726.firebasestorage.app")
+          .build()
+        com.google.firebase.FirebaseApp.initializeApp(applicationContext, options)
+      }
+    } catch (e: Throwable) {
+      android.util.Log.e("FirebaseInit", "Fallback manual initialization failed", e)
+    }
+
     // 1. Initialize local SQLite Room persistence components
     val database = AppDatabase.getDatabase(applicationContext)
-    val repository = ConciergeRepository(database.userDao(), database.requestDao())
+    val repository = ConciergeRepository(database.requestDao())
 
     // 2. Instantiate central state coordinator ViewModel
     val factory = ConciergeViewModelFactory(application, repository)
@@ -43,14 +67,19 @@ class MainActivity : ComponentActivity() {
         // 3. React to ViewModel emission transition events safely
         LaunchedEffect(Unit) {
           viewModel.navigationEvent.collect { destination ->
-            navController.navigate(destination) {
-              if (destination == "dashboard") {
-                // Ensure auth screen is popped from backstack so user goes back to system launcher, not login forms
-                popUpTo("login") { inclusive = true }
-                popUpTo("signup") { inclusive = true }
-              } else if (destination == "login") {
-                popUpTo("dashboard") { inclusive = true }
+            try {
+              val currentRoute = navController.currentDestination?.route
+              android.util.Log.d("MainActivity", "Transition Event collected: destination=$destination currentRoute=$currentRoute")
+              if (destination == currentRoute) return@collect
+              
+              navController.navigate(destination) {
+                launchSingleTop = true
+                if (currentRoute != null) {
+                  popUpTo(currentRoute) { inclusive = true }
+                }
               }
+            } catch (e: Throwable) {
+              android.util.Log.e("MainActivity", "Exception handling navigationEvent to $destination", e)
             }
           }
         }
@@ -61,9 +90,39 @@ class MainActivity : ComponentActivity() {
 
         LaunchedEffect(isSplashActive) {
           if (!isSplashActive) {
-            val destination = if (currentUser != null) "dashboard" else "login"
-            navController.navigate(destination) {
-              popUpTo("splash") { inclusive = true }
+            var navigated = false
+            var attempts = 0
+            while (!navigated && attempts < 30) {
+              try {
+                val currentRoute = navController.currentDestination?.route
+                android.util.Log.d("MainActivity", "Splash timer check: attempts=$attempts, currentRoute=$currentRoute")
+                if (currentRoute == "splash" || currentRoute == null) {
+                  val appOpenedFirstTime = !viewModel.isOnboardingCompleted()
+                  val isMicGranted = androidx.core.content.ContextCompat.checkSelfPermission(
+                    this@MainActivity,
+                    android.Manifest.permission.RECORD_AUDIO
+                  ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                  
+                  val destination = if (appOpenedFirstTime || !isMicGranted) {
+                    "permissions_onboarding"
+                  } else {
+                    if (currentUser != null) "dashboard" else "login"
+                  }
+                  
+                  navController.navigate(destination) {
+                    launchSingleTop = true
+                    popUpTo("splash") { inclusive = true }
+                  }
+                  navigated = true
+                } else {
+                  // Already navigated to somewhere else (e.g. login/dashboard)
+                  navigated = true
+                }
+              } catch (e: Throwable) {
+                attempts++
+                android.util.Log.e("MainActivity", "Retrying navigation due to start-up latency (attempt $attempts)", e)
+                kotlinx.coroutines.delay(100)
+              }
             }
           }
         }
@@ -80,6 +139,19 @@ class MainActivity : ComponentActivity() {
             SplashScreen(viewModel = viewModel)
           }
 
+          // Onboarding to configure access permissions safely
+          composable("permissions_onboarding") {
+            PermissionsScreen(
+              viewModel = viewModel,
+              onPermissionsResolved = {
+                val destination = if (currentUser != null) "dashboard" else "login"
+                navController.navigate(destination) {
+                  popUpTo("permissions_onboarding") { inclusive = true }
+                }
+              }
+            )
+          }
+
           // Login screen
           composable("login") {
             LoginScreen(
@@ -89,8 +161,50 @@ class MainActivity : ComponentActivity() {
                 navController.navigate("signup")
               },
               onForgotPasswordClick = {
-                // Friendly mock action trigger
-                viewModel.loginError.value = "Credentials reset protocol sent to registered node address."
+                viewModel.handleForgotPassword()
+              }
+            )
+          }
+
+          // Vendor registration / Onboarding portal
+          composable("vendor_register") {
+            VendorRegisterScreen(
+              viewModel = viewModel,
+              onNavigateToLogin = {
+                viewModel.clearErrorStates()
+                navController.navigate("vendor_login") {
+                  popUpTo("vendor_register") { inclusive = true }
+                }
+              }
+            )
+          }
+
+          // Vendor login screen
+          composable("vendor_login") {
+            VendorLoginScreen(
+              viewModel = viewModel,
+              onNavigateToRegister = {
+                viewModel.clearErrorStates()
+                navController.navigate("vendor_register")
+              },
+              onNavigateToUserLogin = {
+                viewModel.clearErrorStates()
+                navController.navigate("login") {
+                  popUpTo("vendor_login") { inclusive = true }
+                }
+              }
+            )
+          }
+
+          // Admin Login screen
+          composable("admin_login") {
+            AdminLoginScreen(
+              viewModel = viewModel,
+              onNavigateToUserLogin = {
+                viewModel.clearErrorStates()
+                navController.navigate("login") {
+                  popUpTo("admin_login") { inclusive = true }
+                }
               }
             )
           }

@@ -120,6 +120,7 @@ fun SplashScreen(
     Column(
       modifier = Modifier
         .align(Alignment.Center)
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
         .padding(horizontal = 40.dp)
         .offset(y = textTranslationY)
         .alpha(textAlpha),
@@ -204,6 +205,7 @@ fun SplashScreen(
     Column(
       modifier = Modifier
         .align(Alignment.BottomCenter)
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
         .padding(bottom = 60.dp),
       horizontalAlignment = Alignment.CenterHorizontally
     ) {
